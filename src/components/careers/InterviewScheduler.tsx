@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { INTERVIEW } from '../../data/careers'
-import { getTakenSlots, isRemoteBooking } from '../../config/slots'
 
 // ─────────────────────────────────────────────────────────────
-//  Selector de cupo de entrevista. Genera los próximos días corridos (desde HOY,
-//  con sábados y domingos) + horas de oficina, marca los cupos ya ocupados como
-//  no disponibles y sube al padre el `slotId` + su etiqueta legible. Solo
-//  `transform`/`opacity` para lo animado.
+//  Selector de horario de entrevista. Genera los próximos días corridos (desde
+//  HOY, con sábados y domingos) + las horas de `INTERVIEW.hours`, tacha las horas
+//  de hoy que ya pasaron y sube al padre el `slotId` + su etiqueta legible.
+//  NO bloquea horarios: varias personas pueden elegir el mismo (las capacitaciones
+//  son grupales). Solo `transform`/`opacity` para lo animado.
 // ─────────────────────────────────────────────────────────────
 
 export interface SlotChoice {
@@ -20,7 +20,7 @@ const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 const dayFmt = new Intl.DateTimeFormat('es-EC', { weekday: 'short', day: 'numeric', month: 'short' })
 const longDayFmt = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'short' })
 
-/** Hay al menos un cupo por delante hoy (misma regla que `isPast` más abajo). */
+/** Queda al menos una hora por delante hoy (misma regla que `isPast` más abajo). */
 function hasHoursLeftToday(now: Date): boolean {
   return INTERVIEW.hours.some((h) => h > now.getHours())
 }
@@ -46,31 +46,12 @@ function upcomingDays(count: number): Date[] {
 export default function InterviewScheduler({
   value,
   onChange,
-  reloadSignal = 0,
 }: {
   value: SlotChoice | null
   onChange: (choice: SlotChoice) => void
-  /** Cambia este número para forzar recarga de cupos ocupados (tras un conflicto). */
-  reloadSignal?: number
 }) {
   const days = useMemo(() => upcomingDays(INTERVIEW.daysAhead), [])
   const [activeDay, setActiveDay] = useState<string>(() => (days[0] ? dateKey(days[0]) : ''))
-  const [taken, setTaken] = useState<Set<string>>(new Set())
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let alive = true
-    setLoading(true)
-    getTakenSlots().then((s) => {
-      if (alive) {
-        setTaken(s)
-        setLoading(false)
-      }
-    })
-    return () => {
-      alive = false
-    }
-  }, [reloadSignal])
 
   const now = new Date()
   const activeDate = days.find((d) => dateKey(d) === activeDay) ?? days[0]
@@ -111,16 +92,12 @@ export default function InterviewScheduler({
       </div>
 
       {/* Selector de hora */}
-      <div className="mt-4 grid grid-cols-4 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2">
         {INTERVIEW.hours.map((h) => {
           const slotId = `${activeDay}_${pad(h)}`
-          const isTaken = taken.has(slotId)
           // Si el día activo es hoy y la hora ya pasó, no se puede agendar.
-          const isPast =
-            activeDate &&
-            dateKey(activeDate) === dateKey(now) &&
-            h <= now.getHours()
-          const disabled = isTaken || isPast || loading
+          const disabled =
+            !!activeDate && dateKey(activeDate) === dateKey(now) && h <= now.getHours()
           const isSelected = value?.slotId === slotId
           return (
             <button
@@ -139,7 +116,6 @@ export default function InterviewScheduler({
                     ? 'cursor-not-allowed border-white/[0.06] text-white/20 line-through'
                     : 'border-white/10 text-white/70 hover:border-connexo/50 hover:text-white'
               }`}
-              title={isTaken ? 'Cupo ya reservado' : undefined}
             >
               {pad(h)}:00
             </button>
@@ -148,11 +124,8 @@ export default function InterviewScheduler({
       </div>
 
       <p className="mt-3 text-xs text-white/35">
-        {loading
-          ? 'Cargando cupos disponibles…'
-          : isRemoteBooking()
-            ? 'Los cupos ocupados aparecen tachados. Al confirmar, tu horario queda reservado para ti.'
-            : 'Modo demo: el bloqueo de cupos funciona solo en este dispositivo (falta configurar el servidor).'}
+        Las horas que ya pasaron aparecen tachadas. Varias personas pueden elegir el
+        mismo horario.
       </p>
     </div>
   )

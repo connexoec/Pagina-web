@@ -5,15 +5,16 @@ import { SubmitButton, ErrorNotice, type FormStatus } from './FormFeedback'
 import InterviewScheduler, { type SlotChoice } from './InterviewScheduler'
 import { sellerExperienceOptions, sellerStartOptions } from '../../data/careers'
 import { sendToDiscord, type DiscordField } from '../../config/discord'
-import { bookSlot, isRemoteBooking, makeInterviewCode } from '../../config/slots'
+import { makeInterviewCode } from '../../config/interviewCode'
 import { wa, waMsg } from '../../config/site'
 import { ArrowIcon, CheckIcon } from '../icons'
 
 // ─────────────────────────────────────────────────────────────
 //  Postulación · Vendedor / Distribuidor (Connexo Sellers).
 //  Dos pasos: (1) datos mínimos "para generar dudas"; (2) agendar la entrevista
-//  y recibir un CÓDIGO. Al confirmar se RESERVA el cupo (nadie más lo agenda) y
-//  se avisa al equipo por Discord, con respaldo a WhatsApp.
+//  y recibir un CÓDIGO. Al confirmar se avisa al equipo por Discord, con respaldo
+//  a WhatsApp. Los horarios NO se bloquean: varias personas pueden elegir el mismo
+//  (las capacitaciones son grupales).
 // ─────────────────────────────────────────────────────────────
 
 const labelOf = (opts: readonly { value: string; label: string }[], v?: string) =>
@@ -31,7 +32,6 @@ export default function SellerForm() {
   const [hp, setHp] = useState('')
 
   const [slot, setSlot] = useState<SlotChoice | null>(null)
-  const [reloadSignal, setReloadSignal] = useState(0)
   const [slotError, setSlotError] = useState('')
 
   const [status, setStatus] = useState<FormStatus>('idle')
@@ -81,30 +81,12 @@ export default function SellerForm() {
 
     setStatus('sending')
 
-    // 1) Reservar el cupo (bloqueo). Si otro lo tomó, pedir elegir otro.
+    // Código de la postulación + aviso al equipo por Discord. No se reserva ni se
+    // bloquea el horario: Discord es el único registro, así que si falla se ofrece
+    // el respaldo por WhatsApp (nunca se pierde el lead).
     const code = makeInterviewCode()
-    const booking = await bookSlot(slot.slotId, {
-      code,
-      name: name.trim(),
-      whatsapp: whatsapp.trim(),
-      city: city.trim(),
-    })
-
-    if (!booking.ok) {
-      if (booking.reason === 'taken') {
-        setSlot(null)
-        setReloadSignal((n) => n + 1)
-        setSlotError('Ese cupo se acaba de ocupar. Elige otro horario, por favor.')
-        setStatus('idle')
-      } else {
-        setStatus('error')
-      }
-      return
-    }
-
-    // 2) Avisar al equipo por Discord (best-effort).
     const fields: DiscordField[] = [
-      { name: 'Código de entrevista', value: booking.code, inline: true },
+      { name: 'Código de entrevista', value: code, inline: true },
       { name: 'Cita', value: slot.label, inline: true },
       { name: 'Nombre', value: name.trim(), inline: true },
       { name: 'WhatsApp', value: whatsapp.trim(), inline: true },
@@ -115,15 +97,12 @@ export default function SellerForm() {
     ]
     const discordOk = await sendToDiscord('sellers', {
       title: '🟠 Entrevista agendada · Vendedor / Distribuidor',
-      description: `Cupo reservado · código **${booking.code}**`,
+      description: `Horario elegido: **${slot.label}** · código **${code}**`,
       fields,
     })
 
-    // Con Supabase, la reserva ya quedó registrada (el equipo la ve en la tabla)
-    // aunque falle Discord. En modo local, Discord es el único registro: si falla,
-    // se ofrece el respaldo por WhatsApp.
-    if (discordOk || isRemoteBooking()) {
-      setResult({ code: booking.code, label: slot.label })
+    if (discordOk) {
+      setResult({ code, label: slot.label })
       setStatus('success')
     } else {
       setStatus('error')
@@ -177,8 +156,8 @@ export default function SellerForm() {
         </div>
 
         <p className="mx-auto mt-5 max-w-sm text-xs text-white/40">
-          Ese cupo ya quedó reservado a tu nombre: nadie más puede tomarlo. Te
-          escribimos por WhatsApp para confirmar los detalles.
+          Tu horario quedó registrado. Te escribimos por WhatsApp para confirmar
+          los detalles.
         </p>
         <button
           type="button"
@@ -307,7 +286,7 @@ export default function SellerForm() {
               </p>
             </div>
 
-            <InterviewScheduler value={slot} onChange={setSlot} reloadSignal={reloadSignal} />
+            <InterviewScheduler value={slot} onChange={setSlot} />
 
             {slotError && (
               <p className="text-xs text-red-400" role="alert">

@@ -55,13 +55,14 @@ export const sellerExperienceOptions = [
 ] as const
 
 // ── Agendamiento de entrevista (paso 2 del formulario de Sellers) ─────────────
-// Se generan cupos por hora, TODOS los días (incluidos sábado y domingo) y
+// Se ofrecen horarios por hora, TODOS los días (incluidos sábado y domingo) y
 // empezando HOY mientras queden horas libres (pedido del cliente 2026-11-22).
+// Un mismo horario lo pueden elegir varias personas: no hay bloqueo de cupos.
 export const INTERVIEW = {
   /** Cuántos días corridos ofrecer, contando hoy (fines de semana incluidos). */
   daysAhead: 14,
-  /** Horas de inicio de cada cupo (formato 24h). Salta el almuerzo (13:00). */
-  hours: [9, 10, 11, 12, 14, 15, 16, 17],
+  /** Horas de inicio (formato 24h). Salta el almuerzo (13:00); 18:00 = capacitación. */
+  hours: [9, 10, 11, 12, 14, 15, 16, 17, 18],
   /** Prefijo del código de entrevista que recibe el candidato. */
   codePrefix: 'ENT',
 } as const

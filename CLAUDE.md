@@ -2,10 +2,13 @@
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
 > No repetir errores ya resueltos aquí. Última actualización: **2026-11-22**
-> (**`/trabaja` en el teléfono: formulario ya no se corta + agenda desde hoy y con
-> fines de semana.** La rejilla de la página usaba una columna `1fr` que la tira de
-> días del agendador estiraba más allá de la pantalla; ahora `minmax(0,1fr)`. Y el
-> agendador ofrece 14 días corridos desde hoy (sábados y domingos incluidos). Ver §14.)
+> (**`/trabaja` en el teléfono: formulario ya no se corta + agenda desde hoy, con
+> fines de semana, 18:00 y SIN bloqueo de horarios.** La rejilla de la página usaba
+> una columna `1fr` que la tira de días del agendador estiraba más allá de la
+> pantalla; ahora `minmax(0,1fr)`. El agendador ofrece 14 días corridos desde hoy
+> (sábados y domingos incluidos), de 09 a 18 h, y **varias personas pueden elegir el
+> mismo horario** (las capacitaciones son grupales): se retiró el bloqueo de cupos
+> (`slots.ts`, Supabase). Ver §14.)
 > Hito previo: **2026-10-29**
 > (**Verificación de dominio de Meta.** `index.html` lleva
 > `<meta name="facebook-domain-verification" …>` (pedida por Meta al configurar la
@@ -54,11 +57,11 @@
 > Hito previo: **2026-09-01**
 > (**Página "Trabaja con nosotros" (`/trabaja`)** con dos formularios en un
 > conmutador de pestañas: (1) **Vendedor/Distribuidor** (Connexo Sellers) —flujo
-> de 2 pasos que agenda una **entrevista con código** y **bloquea el cupo**— y
+> de 2 pasos que agenda una **entrevista con código** y (entonces) **bloqueaba el cupo**— y
 > (2) **Voluntariado** —fiel al Google Form de la Fundación/CONNEXO, enfocado en
 > accesibilidad—. Ambos envían a **Discord por webhook** con respaldo a WhatsApp.
-> Ver §14. El bloqueo de cupos usa **Supabase** si hay env (real entre todos) o
-> `localStorage` como respaldo por dispositivo.)
+> Ver §14. [Ese bloqueo de cupos (Supabase / `localStorage`) se **retiró el
+> 2026-11-22**; ya no existe.])
 > Hito previo: **2026-08-19 (c)**
 > (**Sistema de Accesibilidad** portado del módulo de la Fundación Arupo: 2
 > botones en el Navbar —"Modo Visual Total" (ojo) + panel de 7 controles— con
@@ -785,11 +788,11 @@ en el Navbar (badge "Únete") y el Footer.
 | Página + pestañas + pitches | `pages/TrabajaPage.tsx` | Layout, conmutador, `SellerPitch`/`VolunteerPitch`. |
 | Formulario de vendedor | `components/careers/SellerForm.tsx` | 2 pasos: datos → **agendar entrevista** → código. |
 | Formulario de voluntario | `components/careers/VolunteerForm.tsx` | Fiel al Google Form (19 preguntas, accesibilidad). |
-| Agendador | `components/careers/InterviewScheduler.tsx` | 14 días corridos desde HOY (con sábados y domingos) × horas de oficina; cupos ocupados y horas ya pasadas tachados. |
+| Agendador | `components/careers/InterviewScheduler.tsx` | 14 días corridos desde HOY (con sábados y domingos) × 9 horas (09–18 h); solo se tachan las horas de hoy que ya pasaron. Sin bloqueo: varias personas pueden elegir el mismo horario. |
 | Primitivas | `components/careers/FormKit.tsx` | `Field`, `TextInput`, `TextArea`, `ChipGroup`, `Honeypot`. |
 | Estados de envío | `components/careers/FormFeedback.tsx` | `SubmitButton`, `SuccessCard`, `ErrorNotice`. |
 | Envío a Discord | `config/discord.ts` | POST a webhook con embed; nunca lanza (respaldo). |
-| Bloqueo de cupos | `config/slots.ts` | Supabase (REST vía `fetch`) o `localStorage`. |
+| Código de entrevista | `config/interviewCode.ts` | Genera `ENT-XXXXXX`. (El bloqueo de cupos `slots.ts` se retiró el 2026-11-22.) |
 | Contenido/opciones | `data/careers.ts` | Perks, opciones de ambos formularios, constantes de agenda. |
 
 ### Decisiones (NO revertir sin motivo)
@@ -807,22 +810,19 @@ en el Navbar (badge "Únete") y el Footer.
   responde CORS). Si no hay webhook o falla → **respaldo a WhatsApp** con todo lo
   llenado ya prellenado (nunca se pierde el lead). Las URLs son "secretas a
   medias" (van al bundle): si abusan, se regenera el webhook.
-- **Entrevista con código + bloqueo de cupo** (pedido del cliente: "si agenda tal
-  día y hora, ya nadie más puede"). El bloqueo real entre visitantes **necesita
-  servidor** → `config/slots.ts` conmuta solo:
-  - **Supabase** si hay `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`: tabla
-    `interview_slots` con `slot_id` (= `"YYYY-MM-DD_HH"`) como **PRIMARY KEY**;
-    dos reservas del mismo cupo → la 2.ª recibe **409** y se marca ocupado. El
-    SQL + políticas RLS (select y insert para anon; sin update/delete) están al
-    pie de `slots.ts`. Sin SDK: REST con `fetch` (repo sin dependencias nuevas).
-  - **`localStorage`** si no hay Supabase: **solo bloquea en ese dispositivo**
-    (interino/demo). La UI del agendador lo avisa.
+- **Entrevista con código, SIN bloqueo de horarios** (2026-11-22). Antes cada
+  horario lo podía tomar una sola persona (módulo `config/slots.ts` con
+  Supabase/`localStorage`). El cliente lo **retiró**: las capacitaciones son
+  grupales y chocaban con ese bloqueo → ahora **varias personas pueden elegir el
+  mismo día y hora**. Se borró `slots.ts`, las vars `VITE_SUPABASE_*` de
+  `.env.example` y la tabla `interview_slots` ya no se usa (si existe en algún
+  Supabase, es inerte). No reintroducir el bloqueo sin que el cliente lo pida:
+  fue una decisión explícita. Está en el historial de git (`git show 5e89153:src/config/slots.ts`).
 - **El código de entrevista** (`ENT-XXXXXX`, alfabeto sin 0/O/1/I para dictarlo)
-  se genera en cliente con `crypto.getRandomValues`. El cupo se **reserva antes**
-  de avisar a Discord; si Discord falla pero hay Supabase, la reserva ya quedó
-  registrada en la tabla (el equipo la ve) → se muestra éxito igual. En modo
-  local sin Discord, confirmar muestra el respaldo a WhatsApp (no hay dónde
-  registrar). Verificado en dev.
+  se genera en cliente con `crypto.getRandomValues` (`config/interviewCode.ts`).
+  Solo identifica la postulación: viaja en el aviso de Discord junto al horario
+  elegido. **Discord es el único registro**; si falla (o no hay webhook, p. ej. en
+  dev) se muestra el respaldo a WhatsApp con todo prellenado. Éxito = Discord OK.
 - **Formulario de voluntariado**: es el Google Form real "Formulario de
   Voluntariado – CONNEXO" (perfil + disponibilidad + **necesidades de
   accesibilidad**). Se fusionó el "Email" autogenerado con "Correo electrónico"
@@ -837,10 +837,15 @@ en el Navbar (badge "Únete") y el Footer.
   (14) días **corridos** desde hoy, y las mismas horas (`INTERVIEW.hours`) valen
   todos los días. Si el cliente quiere horario distinto en fin de semana, es
   añadir un `weekendHours` a `INTERVIEW` y elegirlo por `getDay()` en el agendador.
+- **Horas ofrecidas: 9, 10, 11, 12, 14, 15, 16, 17 y 18** (`INTERVIEW.hours`). Se
+  sumó **18:00** porque el cliente da capacitaciones grupales a las 6 pm y esa hora
+  tiene que poder elegirse (todos los días; si algún día solo debe existir en
+  ciertas fechas, hay que añadir esa regla). La grilla de horas es de **3 columnas**
+  (9 horas = 3×3 exacto, y cada botón queda cómodo de tocar en 320 px).
 - **Hoy solo se ofrece si le queda alguna hora** (`hasHoursLeftToday`, misma regla
-  que `isPast`: la hora debe ser estrictamente mayor que la actual). Si ya no queda
-  ninguna, arranca desde mañana en vez de mostrar un día entero tachado. La pastilla
-  de hoy dice "HOY" en vez del día de la semana.
+  que `disabled` en el agendador: la hora debe ser estrictamente mayor que la
+  actual). Si ya no queda ninguna, arranca desde mañana en vez de mostrar un día
+  entero tachado. La pastilla de hoy dice "HOY" en vez del día de la semana.
 - La hora usa el reloj del **dispositivo** del visitante (Ecuador = UTC-5 sin DST).
 
 ### 🔴 Rejillas CSS: la columna que contiene algo scrolleable necesita `minmax(0,1fr)`
