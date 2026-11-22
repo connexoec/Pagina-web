@@ -237,13 +237,18 @@ export default function TrabajaPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-10 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-14"
+              // `minmax(0,1fr)` y no `1fr`/auto: una columna de rejilla CSS tiene
+              // por defecto `min-width: auto`, así que la tira de días del agendador
+              // (que es más ancha que el teléfono) ensanchaba TODA la columna y el
+              // formulario se salía de la pantalla por la derecha. Con minmax(0,…) la
+              // columna se queda del ancho del viewport y la tira scrollea por dentro.
+              className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14"
             >
                 {/* Izquierda: pitch */}
-                <div>{tab === 'sellers' ? <SellerPitch /> : <VolunteerPitch />}</div>
+                <div className="min-w-0">{tab === 'sellers' ? <SellerPitch /> : <VolunteerPitch />}</div>
 
                 {/* Derecha: formulario */}
-                <div className="lg:pt-1">
+                <div className="min-w-0 lg:pt-1">
                   <div className="rounded-2xl border border-white/[0.08] bg-abyss-900/60 p-6 backdrop-blur-sm sm:p-8">
                     <div className="mb-6">
                       <h3 className="font-heading text-xl text-white">

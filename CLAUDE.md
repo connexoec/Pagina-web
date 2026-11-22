@@ -1,7 +1,12 @@
 # CLAUDE.md — Connexo Web · Única Fuente de Verdad (SSOT)
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
-> No repetir errores ya resueltos aquí. Última actualización: **2026-10-29**
+> No repetir errores ya resueltos aquí. Última actualización: **2026-11-22**
+> (**`/trabaja` en el teléfono: formulario ya no se corta + agenda desde hoy y con
+> fines de semana.** La rejilla de la página usaba una columna `1fr` que la tira de
+> días del agendador estiraba más allá de la pantalla; ahora `minmax(0,1fr)`. Y el
+> agendador ofrece 14 días corridos desde hoy (sábados y domingos incluidos). Ver §14.)
+> Hito previo: **2026-10-29**
 > (**Verificación de dominio de Meta.** `index.html` lleva
 > `<meta name="facebook-domain-verification" …>` (pedida por Meta al configurar la
 > API de WhatsApp Business / Business Manager). Es estática en el `<head>`, así que
@@ -780,7 +785,7 @@ en el Navbar (badge "Únete") y el Footer.
 | Página + pestañas + pitches | `pages/TrabajaPage.tsx` | Layout, conmutador, `SellerPitch`/`VolunteerPitch`. |
 | Formulario de vendedor | `components/careers/SellerForm.tsx` | 2 pasos: datos → **agendar entrevista** → código. |
 | Formulario de voluntario | `components/careers/VolunteerForm.tsx` | Fiel al Google Form (19 preguntas, accesibilidad). |
-| Agendador | `components/careers/InterviewScheduler.tsx` | Días hábiles × horas de oficina; cupos ocupados tachados. |
+| Agendador | `components/careers/InterviewScheduler.tsx` | 14 días corridos desde HOY (con sábados y domingos) × horas de oficina; cupos ocupados y horas ya pasadas tachados. |
 | Primitivas | `components/careers/FormKit.tsx` | `Field`, `TextInput`, `TextArea`, `ChipGroup`, `Honeypot`. |
 | Estados de envío | `components/careers/FormFeedback.tsx` | `SubmitButton`, `SuccessCard`, `ErrorNotice`. |
 | Envío a Discord | `config/discord.ts` | POST a webhook con embed; nunca lanza (respaldo). |
@@ -823,6 +828,34 @@ en el Navbar (badge "Únete") y el Footer.
   accesibilidad**). Se fusionó el "Email" autogenerado con "Correo electrónico"
   (uno solo). El campo "¿Qué tipo de discapacidad?" es **condicional** (aparece
   al elegir "Sí"). No inventar campos: si cambia el form, actualizar `data/careers.ts`.
+
+### Agenda: desde hoy y con fines de semana (2026-11-22)
+- El cliente pidió que la entrevista pueda agendarse **el mismo día** y también
+  **sábados y domingos** (tiene capacitaciones con vendedores en fin de semana).
+  Antes `businessDays()` saltaba sábado/domingo; si hoy caía en fin de semana la
+  agenda "empezaba mañana (lunes)". Ahora `upcomingDays()` da `INTERVIEW.daysAhead`
+  (14) días **corridos** desde hoy, y las mismas horas (`INTERVIEW.hours`) valen
+  todos los días. Si el cliente quiere horario distinto en fin de semana, es
+  añadir un `weekendHours` a `INTERVIEW` y elegirlo por `getDay()` en el agendador.
+- **Hoy solo se ofrece si le queda alguna hora** (`hasHoursLeftToday`, misma regla
+  que `isPast`: la hora debe ser estrictamente mayor que la actual). Si ya no queda
+  ninguna, arranca desde mañana en vez de mostrar un día entero tachado. La pastilla
+  de hoy dice "HOY" en vez del día de la semana.
+- La hora usa el reloj del **dispositivo** del visitante (Ecuador = UTC-5 sin DST).
+
+### 🔴 Rejillas CSS: la columna que contiene algo scrolleable necesita `minmax(0,1fr)`
+(Reportado 2026-11-22: en el teléfono, al pulsar "CONTINUAR A LA AGENDA" el
+formulario se veía cortado por la derecha.) La rejilla de `TrabajaPage.tsx` era
+`grid` con una sola columna implícita `1fr` = `minmax(auto,1fr)`: el mínimo
+"auto" es el ancho de contenido, y la **tira horizontal de 14 días** del agendador
+(`overflow-x-auto`) es más ancha que el teléfono, así que ensanchaba TODA la
+columna y la tarjeta se salía de la pantalla (el `overflow` de un hijo **no**
+reduce el tamaño intrínseco de sus ancestros).
+→ Columna móvil `grid-cols-[minmax(0,1fr)]`, escritorio
+`lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]` y `min-w-0` en los dos hijos.
+**Regla**: en una rejilla o flex cuyo hijo contenga una tira scrolleable, la pista
+debe ser `minmax(0,…)` y el hijo `min-w-0`; si no, la tira estira la página.
+Verificación rápida: `document.documentElement.scrollWidth === innerWidth` a 320 y 375 px.
 
 ### Reglas al tocar esto
 - Iconos nuevos → `components/icons.tsx` (§8). Se añadieron `BriefcaseIcon`,

@@ -3,9 +3,10 @@ import { INTERVIEW } from '../../data/careers'
 import { getTakenSlots, isRemoteBooking } from '../../config/slots'
 
 // ─────────────────────────────────────────────────────────────
-//  Selector de cupo de entrevista. Genera días hábiles + horas de oficina,
-//  marca los cupos ya ocupados como no disponibles y sube al padre el
-//  `slotId` + su etiqueta legible. Solo `transform`/`opacity` para lo animado.
+//  Selector de cupo de entrevista. Genera los próximos días corridos (desde HOY,
+//  con sábados y domingos) + horas de oficina, marca los cupos ya ocupados como
+//  no disponibles y sube al padre el `slotId` + su etiqueta legible. Solo
+//  `transform`/`opacity` para lo animado.
 // ─────────────────────────────────────────────────────────────
 
 export interface SlotChoice {
@@ -19,14 +20,24 @@ const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 const dayFmt = new Intl.DateTimeFormat('es-EC', { weekday: 'short', day: 'numeric', month: 'short' })
 const longDayFmt = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'short' })
 
-/** Próximos N días hábiles (salta sábado y domingo), a partir de hoy. */
-function businessDays(count: number): Date[] {
-  const out: Date[] = []
-  const d = new Date()
+/** Hay al menos un cupo por delante hoy (misma regla que `isPast` más abajo). */
+function hasHoursLeftToday(now: Date): boolean {
+  return INTERVIEW.hours.some((h) => h > now.getHours())
+}
+
+/**
+ * Próximos N días corridos a partir de HOY, fines de semana incluidos. Si hoy ya
+ * no queda ninguna hora libre (p. ej. son las 19:00), se arranca desde mañana en
+ * vez de mostrar un día entero tachado.
+ */
+function upcomingDays(count: number): Date[] {
+  const now = new Date()
+  const d = new Date(now)
   d.setHours(0, 0, 0, 0)
+  if (!hasHoursLeftToday(now)) d.setDate(d.getDate() + 1)
+  const out: Date[] = []
   while (out.length < count) {
-    const wd = d.getDay()
-    if (wd !== 0 && wd !== 6) out.push(new Date(d))
+    out.push(new Date(d))
     d.setDate(d.getDate() + 1)
   }
   return out
@@ -42,7 +53,7 @@ export default function InterviewScheduler({
   /** Cambia este número para forzar recarga de cupos ocupados (tras un conflicto). */
   reloadSignal?: number
 }) {
-  const days = useMemo(() => businessDays(INTERVIEW.businessDaysAhead), [])
+  const days = useMemo(() => upcomingDays(INTERVIEW.daysAhead), [])
   const [activeDay, setActiveDay] = useState<string>(() => (days[0] ? dateKey(days[0]) : ''))
   const [taken, setTaken] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
@@ -67,12 +78,13 @@ export default function InterviewScheduler({
   return (
     <div>
       {/* Selector de día — tira horizontal desplazable */}
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+      <div className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-2">
         {days.map((d) => {
           const key = dateKey(d)
           const isActive = key === activeDay
+          const isToday = key === dateKey(now)
           const parts = dayFmt.formatToParts(d)
-          const wd = parts.find((p) => p.type === 'weekday')?.value ?? ''
+          const wd = isToday ? 'Hoy' : (parts.find((p) => p.type === 'weekday')?.value ?? '')
           const day = parts.find((p) => p.type === 'day')?.value ?? ''
           const mon = parts.find((p) => p.type === 'month')?.value ?? ''
           return (
@@ -81,6 +93,7 @@ export default function InterviewScheduler({
               type="button"
               onClick={() => setActiveDay(key)}
               aria-pressed={isActive}
+              aria-label={isToday ? `Hoy, ${longDayFmt.format(d)}` : longDayFmt.format(d)}
               className={`flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-2.5 transition-all active:scale-[0.97] ${
                 isActive
                   ? 'border-connexo bg-connexo text-black'
