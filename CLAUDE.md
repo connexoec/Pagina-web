@@ -1,7 +1,10 @@
 # CLAUDE.md — Connexo Web · Única Fuente de Verdad (SSOT)
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
-> No repetir errores ya resueltos aquí. Última actualización: **2026-11-22**
+> No repetir errores ya resueltos aquí. Última actualización: **2026-12-10**
+> (**`sitemap.xml` + `robots.txt` para Google Search Console.** Viven en `public/`
+> y salen en `https://web.connexoapp.com/sitemap.xml`. Ver §17.)
+> Hito previo: **2026-11-22**
 > (**`/trabaja` en el teléfono: formulario ya no se corta + agenda desde hoy, con
 > fines de semana, 18:00 y SIN bloqueo de horarios.** La rejilla de la página usaba
 > una columna `1fr` que la tira de días del agendador estiraba más allá de la
@@ -172,6 +175,8 @@ ConnexoWeb/
 │  ├─ connexo-yautja.png      # "CONNEXO" en alfabeto yautja (glitch del logo, §9)
 │  ├─ connexo-logo.jpg        # Isotipo cuadrado sobre negro (origen del favicon)
 │  ├─ favicon-32/180/512.png  # Derivados del isotipo
+│  ├─ sitemap.xml             # Mapa del sitio para Google (§17)
+│  ├─ robots.txt              # Permite todo + apunta al sitemap (§17)
 │  ├─ cursor-big.png          # Cursor grande de accesibilidad: flecha (§13)
 │  ├─ cursor-pointer-big.png  # Cursor grande: mano para enlaces/botones (§13)
 │  └─ perfiles/               # capturas del carrusel (ver §5)
@@ -959,3 +964,32 @@ máquina del cliente.
   en Meta hay que verificar `web.connexoapp.com` (o `connexoapp.com` solo si antes
   se le crea el registro y apunta a este proyecto). El token es del Business
   Manager: si cambia de cuenta, Meta emite otro y se reemplaza el `content`.
+
+---
+
+## 17. Sitemap y robots.txt — SEO / Google Search Console (2026-12-10)
+
+Pedidos por Google (Search Console). Son **archivos estáticos en `public/`**: Vite
+los copia tal cual a la raíz de `dist/`, y Vercel sirve los archivos reales
+**antes** de aplicar el `rewrite` `/(.*) → /index.html` de `vercel.json`. Sin esa
+prioridad un `/sitemap.xml` devolvería el HTML de la SPA; está verificado que no.
+
+| Archivo | URL pública |
+|---------|-------------|
+| `public/sitemap.xml` | `https://web.connexoapp.com/sitemap.xml` |
+| `public/robots.txt` | `https://web.connexoapp.com/robots.txt` |
+
+- **Host = `web.connexoapp.com`** (sin `www`; `www` es el producto/app y el apex
+  no resuelve — memoria `dns-hosting-topology`). Si algún día la landing cambia
+  de dominio, **hay que reemplazarlo en las 4 URLs** (3 del sitemap + 1 del
+  `robots.txt`) y volver a enviar el sitemap en Search Console.
+- **URLs listadas: `/`, `/red`, `/trabaja`** (las rutas de §11). **Al añadir una
+  ruta nueva en `router.tsx`, añadirla también al sitemap.** Los perfiles de
+  `connexoapp.com/<usuario>` NO van aquí: son del producto, otro host.
+- Sin `lastmod`/`changefreq`/`priority` a propósito: Google ignora los dos
+  últimos y un `lastmod` falso se descarta. Si se agrega, que sea la fecha real.
+- Cómo enviarlo: Search Console → propiedad `web.connexoapp.com` (o de dominio
+  `connexoapp.com`) → **Sitemaps** → escribir `sitemap.xml` → Enviar.
+- ⚠️ Es una SPA con un solo `<title>`/`<meta description>` para todas las rutas
+  (`index.html`). Si se quiere que `/red` y `/trabaja` se indexen con título y
+  descripción propios, hace falta fijarlos por ruta (hoy no se hace).
