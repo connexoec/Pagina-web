@@ -269,6 +269,15 @@ export const EyeIcon = (p: IconProps) => (
   </svg>
 )
 
+// Libro abierto — estado vacío del Blog.
+export const BookIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M12 6.5C10.3 5.2 8 4.5 4.5 4.5v13c3.5 0 5.8.7 7.5 2" />
+    <path d="M12 6.5c1.7-1.3 4-2 7.5-2v13c-3.5 0-5.8.7-7.5 2" />
+    <path d="M12 6.5v13" />
+  </svg>
+)
+
 // Figura de persona — símbolo universal de accesibilidad. Abre el panel.
 export const AccessibilityIcon = (p: IconProps) => (
   <svg {...base} {...p}>

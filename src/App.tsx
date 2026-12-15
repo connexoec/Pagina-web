@@ -10,6 +10,10 @@ const RedPage = lazy(() => import('./pages/RedPage'))
 // "Trabaja con nosotros" — también lazy: su código (2 formularios) no viaja
 // con la portada.
 const TrabajaPage = lazy(() => import('./pages/TrabajaPage'))
+// Blog: índice y artículo son chunks aparte (los textos de los artículos no
+// viajan con la portada).
+const BlogPage = lazy(() => import('./pages/BlogPage'))
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'))
 
 const TITLES: Record<string, string> = {
   '/': 'Connexo · Tu identidad digital como motor de ventas',
@@ -17,13 +21,40 @@ const TITLES: Record<string, string> = {
   '/trabaja': 'Trabaja con nosotros · Connexo',
 }
 
+/**
+ * `/blog` y `/blog/<slug>` (con o sin barra final). Devuelve `null` si la ruta
+ * no es del blog; `slug` vacío = el índice.
+ */
+function matchBlog(path: string): { slug: string } | null {
+  const m = /^\/blog(?:\/([^/]+))?\/?$/.exec(path)
+  if (!m) return null
+  let slug = m[1] ?? ''
+  try {
+    slug = decodeURIComponent(slug)
+  } catch {
+    // %-secuencia mal formada: se usa tal cual y no encontrará artículo.
+  }
+  return { slug }
+}
+
 function Routes() {
   const { path } = useRouter()
+  const blog = matchBlog(path)
 
   // El <title> acompaña a la ruta: importa para el historial y para compartir.
+  // Las páginas del blog fijan el suyo (el de cada artículo depende del post).
   useEffect(() => {
+    if (blog) return
     document.title = TITLES[path] ?? TITLES['/']
-  }, [path])
+  }, [path, blog])
+
+  if (blog) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-abyss-950" aria-hidden />}>
+        {blog.slug ? <BlogPostPage slug={blog.slug} /> : <BlogPage />}
+      </Suspense>
+    )
+  }
 
   if (path === '/red') {
     return (

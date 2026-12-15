@@ -1,7 +1,14 @@
 # CLAUDE.md — Connexo Web · Única Fuente de Verdad (SSOT)
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
-> No repetir errores ya resueltos aquí. Última actualización: **2026-12-10**
+> No repetir errores ya resueltos aquí. Última actualización: **2026-12-15**
+> (**Área de BLOG creada (`/blog` y `/blog/<slug>`), todavía SIN artículos.**
+> Los artículos viven en `src/data/blog.ts` (`posts`, hoy `[]`); con la lista
+> vacía `/blog` muestra un estado vacío y va `noindex`. **Regla del cliente: cada
+> artículo se le MUESTRA y aprueba antes de entrar a `posts`.** De paso, el menú
+> completo del navbar pasó de `lg` a `xl` (en 1024 px los 7 enlaces se partían en
+> 2-3 líneas). Ver §18.)
+> Hito previo: **2026-12-10**
 > (**`sitemap.xml` + `robots.txt` para Google Search Console.** Viven en `public/`
 > y salen en `https://web.connexoapp.com/sitemap.xml`. Ver §17.)
 > Hito previo: **2026-11-22**
@@ -187,7 +194,12 @@ ConnexoWeb/
 │  ├─ index.css               # base Tailwind + tokens de componentes
 │  ├─ Landing.tsx             # página "/" — secciones, lazy bajo el pliegue
 │  ├─ pages/
-│  │  └─ RedPage.tsx          # página "/red" — directorio RED CONNEXO (§10)
+│  │  ├─ RedPage.tsx          # página "/red" — directorio RED CONNEXO (§10)
+│  │  ├─ TrabajaPage.tsx      # página "/trabaja" — vendedor / voluntariado (§14)
+│  │  ├─ BlogPage.tsx         # página "/blog" — índice de artículos (§18)
+│  │  └─ BlogPostPage.tsx     # página "/blog/<slug>" — un artículo (§18)
+│  ├─ hooks/
+│  │  └─ usePageMeta.ts       # título + descripción + noindex por página (§18)
 │  ├─ context/
 │  │  └─ AccessibilityContext.tsx # Motor de accesibilidad (§13): estado global
 │  │                          #   + persistencia localStorage + clases en <html>
@@ -197,6 +209,7 @@ ConnexoWeb/
 │  ├─ data/
 │  │  ├─ ecosystems.ts        # las 9 plantillas reales del carrusel
 │  │  ├─ directory.ts         # miembros de la RED CONNEXO (§10)
+│  │  ├─ blog.ts              # artículos del blog + utilidades (§18)
 │  │  └─ pricing.ts           # planes + tabla comparativa (`comparison`)
 │  └─ components/
 │     ├─ fx/
@@ -205,8 +218,10 @@ ConnexoWeb/
 │     │  │                    #   (cúmulos de nodos que derivan, CSS puro, §12)
 │     │  └─ Motion.tsx        # Magnetic · TiltCard · Counter · DecodeText ·
 │     │                       #   BeamDivider · (NfcRings/Marquee: sin uso hoy)
+│     ├─ blog/                # PostBody (bloques → HTML) · PostCard (+ portada,
+│     │                       #   chip, meta) — solo los usa el blog (§18)
 │     ├─ icons.tsx            # iconos SVG inline (incl. SignalIcon, WhatsappIcon,
-│     │                       #   EyeIcon, AccessibilityIcon, CloseIcon)
+│     │                       #   EyeIcon, AccessibilityIcon, CloseIcon, BookIcon)
 │     ├─ AccessibilityPanel.tsx # Panel modal de 11 controles (§13); lo abre el Navbar
 │     ├─ ReadingRuler.tsx      # Guía de lectura (Focus Ruler, §13); montado en App.tsx
 │     ├─ SpeechReader.tsx      # Lector de voz (TTS, §13); barra flotante; montado en App.tsx
@@ -240,7 +255,7 @@ Todas construidas, compiladas sin errores TS y verificadas en preview ("cero lag
 
 | # | Sección | Estado | Notas |
 |---|---------|--------|-------|
-| 1 | Navbar | ✅ | Glass al scroll; **logo oficial**; links Ecosistemas/Cómo opera/Planes/**Causa**/RED CONNEXO. El logo glitchea en bucle a alfabeto yautja (§9). **Sin botón "INICIAR SESIÓN"** (quitado 2026-08-19: no hay dónde iniciar sesión desde la landing). **2 botones de accesibilidad** (ojo → Modo Visual Total; figura → abre panel), visibles en móvil y escritorio (§13). |
+| 1 | Navbar | ✅ | Glass al scroll; **logo oficial**; links Ecosistemas/Cómo opera/Planes/**Causa**/RED CONNEXO/**Blog**/Trabaja con nosotros (menú completo desde `xl`, §18). El logo glitchea en bucle a alfabeto yautja (§9). **Sin botón "INICIAR SESIÓN"** (quitado 2026-08-19: no hay dónde iniciar sesión desde la landing). **2 botones de accesibilidad** (ojo → Modo Visual Total; figura → abre panel), visibles en móvil y escritorio (§13). |
 | 2 | Hero | ✅ | H1 (Tomorrow italic 600) con `DecodeText` en la 2.ª frase; **fondo `GraphField`** (grafo de conocimiento "graphify": cúmulos de nodos que derivan, tenue, §12); subtítulo = **slogan de Connexo** ("…compartir quién eres" + "Conecta·Comparte·Crece"); CTA magnético → WhatsApp + botón **RED CONNEXO** → `/red`. **Sin** badge de Ecuador, línea de prueba gratis ni trust strip (quitados 2026-08-19). |
 | 3 | Mecanismo | ✅ | Kicker "bajo el toque"; 3 pasos (El objeto / El instante / La huella). |
 | 4 | Ecosistemas | ✅ | **Carrusel 3D Cover Flow** con las **9 plantillas reales** (ver §6). Marco con la proporción exacta de la captura → sin recorte. |
@@ -582,6 +597,8 @@ hay muchas rutas con parámetros, ahí sí toca cambiarlo.
 | `/` | `Landing.tsx` |
 | `/red` | `pages/RedPage.tsx` (lazy — su código no viaja con la portada) |
 | `/trabaja` | `pages/TrabajaPage.tsx` (lazy — dos formularios, §14) |
+| `/blog` | `pages/BlogPage.tsx` (lazy — índice, §18) |
+| `/blog/<slug>` | `pages/BlogPostPage.tsx` (lazy — un artículo, §18). Se reconoce con `matchBlog()` en `App.tsx`; acepta barra final |
 | cualquier otra | cae en `Landing.tsx` |
 
 ### Reglas al escribir enlaces
@@ -992,4 +1009,79 @@ prioridad un `/sitemap.xml` devolvería el HTML de la SPA; está verificado que 
   `connexoapp.com`) → **Sitemaps** → escribir `sitemap.xml` → Enviar.
 - ⚠️ Es una SPA con un solo `<title>`/`<meta description>` para todas las rutas
   (`index.html`). Si se quiere que `/red` y `/trabaja` se indexen con título y
-  descripción propios, hace falta fijarlos por ruta (hoy no se hace).
+  descripción propios, hace falta fijarlos por ruta (hoy no se hace — salvo el
+  blog, que sí lo hace por su cuenta con `usePageMeta`, §18).
+- 🔴 **`/blog` y los artículos NO están en el sitemap todavía** (a propósito: el
+  blog está vacío y va `noindex`). **Al publicar el primer artículo, añadir al
+  sitemap `https://web.connexoapp.com/blog` y la URL de cada artículo**
+  (`/blog/<slug>`), y volver a enviarlo en Search Console.
+
+---
+
+## 18. Blog — `/blog` y `/blog/<slug>` (2026-12-15)
+
+Pedido del cliente: un área de blog dentro del sitio. **Se creó el área vacía**:
+los artículos se irán escribiendo a partir de los temas reales de Connexo, **y
+cada uno se le muestra al cliente antes de publicarlo** (no meter artículos a
+`posts` sin su visto bueno).
+
+### Piezas
+| Pieza | Archivo | Rol |
+|-------|---------|-----|
+| Datos + utilidades | `data/blog.ts` | `posts` (hoy `[]`), `categories`, `findPost`, `sortedPosts`, `relatedPosts`, `readMinutes` (≈200 palabras/min, automático), `formatDate`. |
+| Índice | `pages/BlogPage.tsx` | Más nuevo destacado + rejilla; chips por categoría (solo si hay ≥2 con artículos); estado vacío. |
+| Artículo | `pages/BlogPostPage.tsx` | Encabezado, portada, cuerpo en columna de lectura (`max-w-2xl`), CTA a WhatsApp, "Sigue leyendo". |
+| Cuerpo | `components/blog/PostBody.tsx` | Bloques → HTML. |
+| Tarjeta/portada | `components/blog/PostCard.tsx` | `PostCard`, `PostCover`, `CategoryChip`, `PostMeta`. |
+| Metadatos | `hooks/usePageMeta.ts` | `<title>`, meta description y `noindex` por página; **los deshace al salir**. |
+
+### Cómo publicar un artículo (el flujo entero)
+1. Redactarlo y **mostrárselo al cliente**; verificar cada afirmación contra el
+   Manual (§0). Nada de IA, auto-registro, dominio propio ni cifras de comisiones.
+2. Añadir un objeto a `posts` en `data/blog.ts`: `slug` (minúsculas, sin tildes,
+   con guiones; **no cambiarlo después**), `title`, `excerpt` (≈150 caracteres: es
+   la tarjeta y la meta description), `date` (`AAAA-MM-DD`), `category`, `body`.
+   Opcionales: `ecosystem` (id de `data/ecosystems.ts`: el CTA final pide justo
+   ese perfil) y `cover` (`public/blog/…`, 16:9).
+3. Añadir su URL a `public/sitemap.xml` (§17).
+4. `npm run build` → commit + push (el sitio se despliega solo desde `main`).
+
+`body` es una lista de bloques: `p`, `h2`, `h3`, `ul`, `ol`, `quote`, `callout`.
+En cualquier texto valen **`**negrita**`** y `[texto](/ruta-interna)` o
+`[texto](https://externo)` (el enlace interno usa `Link`; el externo abre en
+pestaña nueva con `rel="noopener noreferrer"`; cualquier otro esquema, como
+`javascript:`, se descarta y queda solo el texto). Sin librería de markdown.
+Las categorías (`Cómo funciona`, `Para tu rubro`, `Vender y cobrar`, `Causa`) se
+editan en `categories`; son una propuesta, no una decisión cerrada.
+
+### Decisiones (NO revertir sin motivo)
+- **Vacío = honesto.** Con `posts === []` `/blog` dice "Todavía no hay nada
+  publicado" y se marca `noindex`; un slug inexistente muestra "Ese artículo no
+  existe" y también `noindex`. Nunca llenar con artículos falsos ni relleno (misma
+  filosofía que la RED CONNEXO, §10).
+- **Portada sin imagen = constelación.** Si el artículo no trae `cover`, se dibuja
+  un SVG estático de nodos enlazados, único por slug (PRNG `mulberry32` sobre el
+  hash del slug → mismo dibujo siempre). Solo negro + `#ff6600`, cero animación.
+- **El título del artículo lo fija su propia página**, no `App.tsx`: el `useEffect`
+  de `Routes` se salta las rutas del blog (el título depende del post, y los efectos
+  de los hijos corren antes que los del padre: de otro modo `Routes` lo pisaría).
+- **CTA = WhatsApp, nunca registro** (§0). Con `ecosystem` usa `waMsg.ecosystem()`;
+  sin él, `waMsg.general`.
+- **H3 en `font-sans`**: la tipografía de impacto es solo para H1/H2 (§2).
+- **Los artículos NO se mezclan con los de demostración**: los perfiles de
+  `public/perfiles` son negocios ficticios (§5); un negocio real solo se nombra
+  con su permiso.
+- **Navbar: menú completo desde `xl`.** Con "Blog" son 7 enlaces; en 1024 px (`lg`)
+  ya se partían en 2-3 líneas antes de sumarlo. Por debajo de 1280 px sale el menú
+  hamburguesa. Verificado a 1280 px: cada etiqueta en una sola línea.
+- **Pendiente a futuro (no hecho):** pre-render/SSR de los artículos. Hoy es una
+  SPA: Google ejecuta el JS y lee título/descripción, pero los rastreadores de
+  redes sociales (Open Graph) NO, así que al compartir un artículo salen los metas
+  de la portada. Si el blog crece y se comparte mucho, evaluar generar HTML por
+  artículo en el build.
+
+### Verificación hecha (preview, con 3 artículos de prueba ya retirados)
+Índice con destacado + rejilla + filtros · artículo con los 7 tipos de bloque ·
+enlaces internos/externos/peligroso · `/blog/` con barra final · slug inexistente ·
+navegación SPA (título y descripción se restauran al salir) · sin desborde
+horizontal a 375 px · sin errores de consola.

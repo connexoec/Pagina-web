@@ -5,6 +5,8 @@ import { useAccessibility } from '../context/AccessibilityContext'
 import AccessibilityPanel from './AccessibilityPanel'
 import { AccessibilityIcon, EyeIcon } from './icons'
 
+// Menú completo desde `xl` (1280 px): con 7 enlaces, en 1024 px las etiquetas se
+// partían en 2-3 líneas; por debajo se usa el menú hamburguesa.
 // Rutas absolutas a propósito: el navbar también se monta en /red, donde un
 // `#planes` suelto apuntaría a una sección que ahí no existe.
 const links = [
@@ -13,6 +15,7 @@ const links = [
   { label: 'Planes', href: '/#planes' },
   { label: 'Causa', href: '/#arupo' },
   { label: 'RED CONNEXO', href: '/red', badge: 'Directorio' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Trabaja con nosotros', href: '/trabaja', badge: 'Únete' },
 ]
 
@@ -128,9 +131,9 @@ export default function Navbar() {
         <Brand className="h-6 sm:h-7" />
 
         {/* Cluster derecho: links (desktop) + accesibilidad (siempre) + menú (móvil) */}
-        <div className="flex items-center gap-4 lg:gap-6">
+        <div className="flex items-center gap-4 xl:gap-6">
         {/* Desktop links */}
-        <ul className="hidden items-center gap-7 lg:flex">
+        <ul className="hidden items-center gap-7 xl:flex">
           {links.map((l) => (
             <li key={l.href}>
               <Link
@@ -157,7 +160,7 @@ export default function Navbar() {
           onClick={() => setOpen((v) => !v)}
           aria-label="Menú"
           aria-expanded={open}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-white lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-white xl:hidden"
         >
           <div className="space-y-1.5">
             <span
@@ -186,7 +189,7 @@ export default function Navbar() {
         initial={false}
         animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
         transition={{ duration: 0.25 }}
-        className="glass w-full max-w-full overflow-hidden lg:hidden"
+        className="glass w-full max-w-full overflow-hidden xl:hidden"
       >
         <ul className="section-pad flex max-h-[calc(100vh-4rem)] flex-col gap-1 overflow-y-auto py-4">
           {links.map((l) => (
