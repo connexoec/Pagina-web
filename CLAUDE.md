@@ -2,11 +2,11 @@
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
 > No repetir errores ya resueltos aquí. Última actualización: **2026-12-29**
-> (**SEO por ruta + 6 artículos en BORRADOR.** El build ahora escribe un HTML por
-> ruta (título, descripción, canónico, Open Graph, datos estructurados; el blog
-> además con el texto) y genera el `sitemap.xml`. Los artículos viven en
-> `src/data/blog-drafts.ts` y **solo se ven con `npm run dev`** hasta que el
-> cliente los apruebe. Ver §17 y §18.)
+> (**Blog publicado: 6 artículos en línea y 8 más en BORRADOR.** Además, el build
+> escribe un HTML por ruta (título, descripción, canónico, Open Graph, datos
+> estructurados; el blog con el texto) y genera el `sitemap.xml`. Publicados en
+> `src/data/blog-posts.ts`; borradores en `src/data/blog-drafts.ts`, que **solo se
+> ven con `npm run dev`** hasta que el cliente los apruebe. Ver §17 y §18.)
 > Hito previo: **2026-12-15**
 > (**Área de BLOG creada (`/blog` y `/blog/<slug>`), todavía SIN artículos.**
 > Los artículos viven en `src/data/blog.ts` (`posts`, hoy `[]`); con la lista
@@ -219,7 +219,8 @@ ConnexoWeb/
 │  ├─ data/
 │  │  ├─ ecosystems.ts        # las 9 plantillas reales del carrusel
 │  │  ├─ directory.ts         # miembros de la RED CONNEXO (§10)
-│  │  ├─ blog.ts              # artículos publicados + utilidades (§18)
+│  │  ├─ blog.ts              # tipos y utilidades del blog (§18)
+│  │  ├─ blog-posts.ts        # artículos publicados (§18)
 │  │  ├─ blog-drafts.ts       # borradores sin aprobar, solo en desarrollo (§18)
 │  │  └─ pricing.ts           # planes + tabla comparativa (`comparison`)
 │  └─ components/
@@ -1031,13 +1032,20 @@ máquina del cliente.
 ## 18. Blog — `/blog` y `/blog/<slug>` (2026-12-15)
 
 Pedido del cliente: un área de blog dentro del sitio. **Cada artículo se le
-muestra y se aprueba antes de publicarlo.** Hoy hay **6 borradores** (NFC, papel
-vs. digital, menú QR, barberías, inmobiliarias, link en bio) y ninguno publicado.
+muestra y se aprueba antes de publicarlo.** Hoy hay **6 publicados** (NFC, papel
+vs. digital, menú QR, barberías, inmobiliarias, link en bio) y **8 borradores**
+(veterinarias, consultorios, artistas, uniformes, tiendas, club de clientes,
+analíticas y el 10% de la Fundación Arupo).
+
+**CONECTA no es un plan con funciones propias** (dicho por el cliente,
+2026-12-29): es la manera de decir que alguien está en prueba gratuita del PRO o
+del ULTRA. En los artículos no describir CONECTA como un plan aparte.
 
 ### Piezas
 | Pieza | Archivo | Rol |
 |-------|---------|-----|
-| Publicados + utilidades | `data/blog.ts` | `published`, `posts` (suma borradores en desarrollo), `categories`, `findPost`, `sortedPosts`, `relatedPosts`, `readMinutes`, `formatDate`. |
+| Tipos + utilidades | `data/blog.ts` | `posts` (publicados; en desarrollo suma borradores), `categories`, `findPost`, `sortedPosts`, `relatedPosts`, `readMinutes`, `formatDate`. |
+| Publicados | `data/blog-posts.ts` | `published`. |
 | Borradores | `data/blog-drafts.ts` | `draftPosts()`. Es función para que el build lo elimine entero. |
 | Índice | `pages/BlogPage.tsx` | Más nuevo destacado + rejilla; chips por categoría; estado vacío. |
 | Artículo | `pages/BlogPostPage.tsx` | Encabezado, portada, cuerpo, CTA a WhatsApp, "Sigue leyendo". |
@@ -1046,8 +1054,8 @@ vs. digital, menú QR, barberías, inmobiliarias, link en bio) y ninguno publica
 
 ### Cómo publicar un artículo
 1. El cliente lo lee con `npm run dev` en `/blog` y lo aprueba.
-2. **Mover** su objeto de `draftPosts()` a `published` en `data/blog.ts` y ponerle
-   la fecha real. **No cambiar el `slug` después.**
+2. **Mover** su objeto de `draftPosts()` a `published` en `data/blog-posts.ts` y
+   ponerle la fecha real. **No cambiar el `slug` después.**
 3. `npm run build` → commit + push. El HTML, los metadatos y el sitemap salen solos.
 
 Campos: `title` (el artístico), `seoTitle` (la búsqueda primero, ≤ 60), `excerpt`
