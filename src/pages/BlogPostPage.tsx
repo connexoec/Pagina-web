@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import Navbar from '../components/Navbar'
 import PostBody from '../components/blog/PostBody'
 import PostCard, { CategoryChip, PostCover, PostMeta } from '../components/blog/PostCard'
@@ -6,6 +6,7 @@ import { ArrowIcon, WhatsappIcon } from '../components/icons'
 import { findPost, relatedPosts } from '../data/blog'
 import { ecosystems } from '../data/ecosystems'
 import { wa, waMsg } from '../config/site'
+import { missingPostMeta, postMeta } from '../config/seo'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { Link } from '../router'
 
@@ -33,11 +34,7 @@ function BackLink() {
 export default function BlogPostPage({ slug }: { slug: string }) {
   const post = findPost(slug)
 
-  usePageMeta({
-    title: post ? `${post.title} · Blog Connexo` : 'Artículo no encontrado · Blog Connexo',
-    description: post?.excerpt,
-    noindex: !post,
-  })
+  usePageMeta(useMemo(() => (post ? postMeta(post) : missingPostMeta(slug)), [post, slug]))
 
   if (!post) {
     return (

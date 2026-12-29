@@ -1,7 +1,13 @@
 # CLAUDE.md — Connexo Web · Única Fuente de Verdad (SSOT)
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
-> No repetir errores ya resueltos aquí. Última actualización: **2026-12-15**
+> No repetir errores ya resueltos aquí. Última actualización: **2026-12-29**
+> (**SEO por ruta + 6 artículos en BORRADOR.** El build ahora escribe un HTML por
+> ruta (título, descripción, canónico, Open Graph, datos estructurados; el blog
+> además con el texto) y genera el `sitemap.xml`. Los artículos viven en
+> `src/data/blog-drafts.ts` y **solo se ven con `npm run dev`** hasta que el
+> cliente los apruebe. Ver §17 y §18.)
+> Hito previo: **2026-12-15**
 > (**Área de BLOG creada (`/blog` y `/blog/<slug>`), todavía SIN artículos.**
 > Los artículos viven en `src/data/blog.ts` (`posts`, hoy `[]`); con la lista
 > vacía `/blog` muestra un estado vacío y va `noindex`. **Regla del cliente: cada
@@ -182,7 +188,8 @@ ConnexoWeb/
 │  ├─ connexo-yautja.png      # "CONNEXO" en alfabeto yautja (glitch del logo, §9)
 │  ├─ connexo-logo.jpg        # Isotipo cuadrado sobre negro (origen del favicon)
 │  ├─ favicon-32/180/512.png  # Derivados del isotipo
-│  ├─ sitemap.xml             # Mapa del sitio para Google (§17)
+│  ├─ og/connexo.png          # Imagen al compartir la web, 1200×630 (§17)
+│  ├─ blog/                   # Portadas de artículos: .svg + .png para redes (§18)
 │  ├─ robots.txt              # Permite todo + apunta al sitemap (§17)
 │  ├─ cursor-big.png          # Cursor grande de accesibilidad: flecha (§13)
 │  ├─ cursor-pointer-big.png  # Cursor grande: mano para enlaces/botones (§13)
@@ -191,6 +198,8 @@ ConnexoWeb/
 │  ├─ main.tsx                # entry → <App/>
 │  ├─ App.tsx                 # rutas + capa de atmósfera global
 │  ├─ router.tsx              # enrutador mínimo sin dependencias (§11)
+│  ├─ routes.ts               # páginas lazy precargables + matchBlog (§11)
+│  ├─ entry-prerender.tsx     # solo build: HTML estático por ruta (§17)
 │  ├─ index.css               # base Tailwind + tokens de componentes
 │  ├─ Landing.tsx             # página "/" — secciones, lazy bajo el pliegue
 │  ├─ pages/
@@ -199,17 +208,19 @@ ConnexoWeb/
 │  │  ├─ BlogPage.tsx         # página "/blog" — índice de artículos (§18)
 │  │  └─ BlogPostPage.tsx     # página "/blog/<slug>" — un artículo (§18)
 │  ├─ hooks/
-│  │  └─ usePageMeta.ts       # título + descripción + noindex por página (§18)
+│  │  └─ usePageMeta.ts       # aplica los metadatos de la ruta (§17)
 │  ├─ context/
 │  │  └─ AccessibilityContext.tsx # Motor de accesibilidad (§13): estado global
 │  │                          #   + persistencia localStorage + clases en <html>
 │  ├─ config/
 │  │  ├─ site.ts              # WhatsApp, tienda, app, correo (SSOT de contacto)
+│  │  ├─ seo.ts               # SSOT de metadatos y datos estructurados (§17)
 │  │  └─ campaign.ts          # toggle ON/OFF del banner de campaña
 │  ├─ data/
 │  │  ├─ ecosystems.ts        # las 9 plantillas reales del carrusel
 │  │  ├─ directory.ts         # miembros de la RED CONNEXO (§10)
-│  │  ├─ blog.ts              # artículos del blog + utilidades (§18)
+│  │  ├─ blog.ts              # artículos publicados + utilidades (§18)
+│  │  ├─ blog-drafts.ts       # borradores sin aprobar, solo en desarrollo (§18)
 │  │  └─ pricing.ts           # planes + tabla comparativa (`comparison`)
 │  └─ components/
 │     ├─ fx/
@@ -598,8 +609,12 @@ hay muchas rutas con parámetros, ahí sí toca cambiarlo.
 | `/red` | `pages/RedPage.tsx` (lazy — su código no viaja con la portada) |
 | `/trabaja` | `pages/TrabajaPage.tsx` (lazy — dos formularios, §14) |
 | `/blog` | `pages/BlogPage.tsx` (lazy — índice, §18) |
-| `/blog/<slug>` | `pages/BlogPostPage.tsx` (lazy — un artículo, §18). Se reconoce con `matchBlog()` en `App.tsx`; acepta barra final |
+| `/blog/<slug>` | `pages/BlogPostPage.tsx` (lazy — un artículo, §18). Se reconoce con `matchBlog()` en `routes.ts`; acepta barra final |
 | cualquier otra | cae en `Landing.tsx` |
+
+Las páginas lazy y `matchBlog()` viven en `src/routes.ts`; `main.tsx` llama a
+`preloadRoute()` antes de montar para que el blog (que llega con HTML escrito) no
+parpadee en negro.
 
 ### Reglas al escribir enlaces
 - **Enlace interno → `<Link href="…">` de `router.tsx`**, nunca `<a>`.
@@ -984,87 +999,81 @@ máquina del cliente.
 
 ---
 
-## 17. Sitemap y robots.txt — SEO / Google Search Console (2026-12-10)
+## 17. SEO — metadatos por ruta, HTML estático y sitemap (2026-12-29)
 
-Pedidos por Google (Search Console). Son **archivos estáticos en `public/`**: Vite
-los copia tal cual a la raíz de `dist/`, y Vercel sirve los archivos reales
-**antes** de aplicar el `rewrite` `/(.*) → /index.html` de `vercel.json`. Sin esa
-prioridad un `/sitemap.xml` devolvería el HTML de la SPA; está verificado que no.
-
-| Archivo | URL pública |
-|---------|-------------|
-| `public/sitemap.xml` | `https://web.connexoapp.com/sitemap.xml` |
-| `public/robots.txt` | `https://web.connexoapp.com/robots.txt` |
-
-- **Host = `web.connexoapp.com`** (sin `www`; `www` es el producto/app y el apex
-  no resuelve — memoria `dns-hosting-topology`). Si algún día la landing cambia
-  de dominio, **hay que reemplazarlo en las 4 URLs** (3 del sitemap + 1 del
-  `robots.txt`) y volver a enviar el sitemap en Search Console.
-- **URLs listadas: `/`, `/red`, `/trabaja`** (las rutas de §11). **Al añadir una
-  ruta nueva en `router.tsx`, añadirla también al sitemap.** Los perfiles de
-  `connexoapp.com/<usuario>` NO van aquí: son del producto, otro host.
-- Sin `lastmod`/`changefreq`/`priority` a propósito: Google ignora los dos
-  últimos y un `lastmod` falso se descarta. Si se agrega, que sea la fecha real.
-- Cómo enviarlo: Search Console → propiedad `web.connexoapp.com` (o de dominio
-  `connexoapp.com`) → **Sitemaps** → escribir `sitemap.xml` → Enviar.
-- ⚠️ Es una SPA con un solo `<title>`/`<meta description>` para todas las rutas
-  (`index.html`). Si se quiere que `/red` y `/trabaja` se indexen con título y
-  descripción propios, hace falta fijarlos por ruta (hoy no se hace — salvo el
-  blog, que sí lo hace por su cuenta con `usePageMeta`, §18).
-- 🔴 **`/blog` y los artículos NO están en el sitemap todavía** (a propósito: el
-  blog está vacío y va `noindex`). **Al publicar el primer artículo, añadir al
-  sitemap `https://web.connexoapp.com/blog` y la URL de cada artículo**
-  (`/blog/<slug>`), y volver a enviarlo en Search Console.
+- **Fuente única: `src/config/seo.ts`** (`staticPages`, `blogMeta`, `postMeta`,
+  `missingPostMeta`, `headTags`). La usan el navegador (`hooks/usePageMeta`) y el
+  build. **Ruta nueva = añadirla a `staticPages` y a `App.tsx`**; así entra sola
+  al sitemap.
+- **`npm run build` = `tsc` + `vite build` + `scripts/prerender.mjs`.** El último
+  escribe `dist/<ruta>/index.html` con su `<head>` propio (título, descripción,
+  canónico, Open Graph, Twitter, JSON-LD: `Organization`, `WebSite`,
+  `BlogPosting`, `BreadcrumbList`, `FAQPage`). El blog lleva además el artículo
+  completo en el HTML; la portada, `/red` y `/trabaja` solo el `<head>`.
+- **En `index.html` no borrar `<!-- seo:start -->` / `<!-- seo:end -->`** (el
+  build falla a propósito si faltan). Las etiquetas que se reescriben llevan
+  `data-seo`; la verificación de Meta (§16) va fuera del bloque.
+- **`sitemap.xml` ya no está en `public/`**: se genera en `dist/`, sin las páginas
+  `noindex`, con `lastmod` real en los artículos. `public/robots.txt` sigue igual.
+- **Host = `web.connexoapp.com`** (`SITE_URL` en `seo.ts` + la línea de
+  `robots.txt`). Los perfiles de `connexoapp.com/<usuario>` no van en el sitemap.
+- ⚠️ El prerender depende de que Vercel sirva `dist/<ruta>/index.html` antes del
+  `rewrite` a `/index.html`. Comprobación: `curl` a
+  `https://web.connexoapp.com/trabaja` debe traer el título de esa página.
+- Search Console: propiedad `web.connexoapp.com` → **Sitemaps** → `sitemap.xml`.
+- **"Connexo" a secas es una palabra disputada** (en búsqueda aparece antes una
+  plataforma de Honeywell para empresas de servicios públicos, y hay marcas de
+  nombre parecido). Apuntar a "Connexo Ecuador", "tarjeta NFC", "menú digital
+  QR", "agenda para barberías" y similares.
 
 ---
 
 ## 18. Blog — `/blog` y `/blog/<slug>` (2026-12-15)
 
-Pedido del cliente: un área de blog dentro del sitio. **Se creó el área vacía**:
-los artículos se irán escribiendo a partir de los temas reales de Connexo, **y
-cada uno se le muestra al cliente antes de publicarlo** (no meter artículos a
-`posts` sin su visto bueno).
+Pedido del cliente: un área de blog dentro del sitio. **Cada artículo se le
+muestra y se aprueba antes de publicarlo.** Hoy hay **6 borradores** (NFC, papel
+vs. digital, menú QR, barberías, inmobiliarias, link en bio) y ninguno publicado.
 
 ### Piezas
 | Pieza | Archivo | Rol |
 |-------|---------|-----|
-| Datos + utilidades | `data/blog.ts` | `posts` (hoy `[]`), `categories`, `findPost`, `sortedPosts`, `relatedPosts`, `readMinutes` (≈200 palabras/min, automático), `formatDate`. |
-| Índice | `pages/BlogPage.tsx` | Más nuevo destacado + rejilla; chips por categoría (solo si hay ≥2 con artículos); estado vacío. |
-| Artículo | `pages/BlogPostPage.tsx` | Encabezado, portada, cuerpo en columna de lectura (`max-w-2xl`), CTA a WhatsApp, "Sigue leyendo". |
+| Publicados + utilidades | `data/blog.ts` | `published`, `posts` (suma borradores en desarrollo), `categories`, `findPost`, `sortedPosts`, `relatedPosts`, `readMinutes`, `formatDate`. |
+| Borradores | `data/blog-drafts.ts` | `draftPosts()`. Es función para que el build lo elimine entero. |
+| Índice | `pages/BlogPage.tsx` | Más nuevo destacado + rejilla; chips por categoría; estado vacío. |
+| Artículo | `pages/BlogPostPage.tsx` | Encabezado, portada, cuerpo, CTA a WhatsApp, "Sigue leyendo". |
 | Cuerpo | `components/blog/PostBody.tsx` | Bloques → HTML. |
-| Tarjeta/portada | `components/blog/PostCard.tsx` | `PostCard`, `PostCover`, `CategoryChip`, `PostMeta`. |
-| Metadatos | `hooks/usePageMeta.ts` | `<title>`, meta description y `noindex` por página; **los deshace al salir**. |
+| Tarjeta/portada | `components/blog/PostCard.tsx` | `PostCard`, `PostCover`, `CategoryChip` (con "Borrador"), `PostMeta`. |
 
-### Cómo publicar un artículo (el flujo entero)
-1. Redactarlo y **mostrárselo al cliente**; verificar cada afirmación contra el
-   Manual (§0). Nada de IA, auto-registro, dominio propio ni cifras de comisiones.
-2. Añadir un objeto a `posts` en `data/blog.ts`: `slug` (minúsculas, sin tildes,
-   con guiones; **no cambiarlo después**), `title`, `excerpt` (≈150 caracteres: es
-   la tarjeta y la meta description), `date` (`AAAA-MM-DD`), `category`, `body`.
-   Opcionales: `ecosystem` (id de `data/ecosystems.ts`: el CTA final pide justo
-   ese perfil) y `cover` (`public/blog/…`, 16:9).
-3. Añadir su URL a `public/sitemap.xml` (§17).
-4. `npm run build` → commit + push (el sitio se despliega solo desde `main`).
+### Cómo publicar un artículo
+1. El cliente lo lee con `npm run dev` en `/blog` y lo aprueba.
+2. **Mover** su objeto de `draftPosts()` a `published` en `data/blog.ts` y ponerle
+   la fecha real. **No cambiar el `slug` después.**
+3. `npm run build` → commit + push. El HTML, los metadatos y el sitemap salen solos.
 
-`body` es una lista de bloques: `p`, `h2`, `h3`, `ul`, `ol`, `quote`, `callout`.
-En cualquier texto valen **`**negrita**`** y `[texto](/ruta-interna)` o
-`[texto](https://externo)` (el enlace interno usa `Link`; el externo abre en
-pestaña nueva con `rel="noopener noreferrer"`; cualquier otro esquema, como
-`javascript:`, se descarta y queda solo el texto). Sin librería de markdown.
-Las categorías (`Cómo funciona`, `Para tu rubro`, `Vender y cobrar`, `Causa`) se
-editan en `categories`; son una propuesta, no una decisión cerrada.
+Campos: `title` (el artístico), `seoTitle` (la búsqueda primero, ≤ 60), `excerpt`
+(≈150, es la meta description), `category`, `body`; opcionales `ecosystem`,
+`cover`, `coverAlt`, `ogImage` (PNG 1200×630; las redes no leen SVG), `updated`.
+
+`body` es una lista de bloques: `scene` (apertura con capitular), `p`, `h2`, `h3`,
+`ul`, `ol`, `quote`, `callout`, `table`, `faq` (visible y además como `FAQPage`).
+Valen `**negrita**` y `[texto](/ruta)` o `[texto](https://…)`. Un enlace a un
+artículo sin publicar se muestra como texto.
+
+Portadas: SVG propios, sin texto, negro + `#ff6600`, con lo importante al centro
+(las tarjetas recortan los bordes). El PNG se saca del SVG con Edge sin interfaz
+(`--headless=new --screenshot --window-size=1200,630`).
 
 ### Decisiones (NO revertir sin motivo)
-- **Vacío = honesto.** Con `posts === []` `/blog` dice "Todavía no hay nada
+- **Vacío = honesto.** Sin publicados, `/blog` dice "Todavía no hay nada
   publicado" y se marca `noindex`; un slug inexistente muestra "Ese artículo no
   existe" y también `noindex`. Nunca llenar con artículos falsos ni relleno (misma
   filosofía que la RED CONNEXO, §10).
 - **Portada sin imagen = constelación.** Si el artículo no trae `cover`, se dibuja
   un SVG estático de nodos enlazados, único por slug (PRNG `mulberry32` sobre el
   hash del slug → mismo dibujo siempre). Solo negro + `#ff6600`, cero animación.
-- **El título del artículo lo fija su propia página**, no `App.tsx`: el `useEffect`
-  de `Routes` se salta las rutas del blog (el título depende del post, y los efectos
-  de los hijos corren antes que los del padre: de otro modo `Routes` lo pisaría).
+- **Los metadatos del artículo los fija su propia página**: `Routes` pasa `null`
+  a `usePageMeta` en las rutas del blog (los efectos de los hijos corren antes que
+  los del padre y `Routes` los pisaría).
 - **CTA = WhatsApp, nunca registro** (§0). Con `ecosystem` usa `waMsg.ecosystem()`;
   sin él, `waMsg.general`.
 - **H3 en `font-sans`**: la tipografía de impacto es solo para H1/H2 (§2).
@@ -1074,11 +1083,6 @@ editan en `categories`; son una propuesta, no una decisión cerrada.
 - **Navbar: menú completo desde `xl`.** Con "Blog" son 7 enlaces; en 1024 px (`lg`)
   ya se partían en 2-3 líneas antes de sumarlo. Por debajo de 1280 px sale el menú
   hamburguesa. Verificado a 1280 px: cada etiqueta en una sola línea.
-- **Pendiente a futuro (no hecho):** pre-render/SSR de los artículos. Hoy es una
-  SPA: Google ejecuta el JS y lee título/descripción, pero los rastreadores de
-  redes sociales (Open Graph) NO, así que al compartir un artículo salen los metas
-  de la portada. Si el blog crece y se comparte mucho, evaluar generar HTML por
-  artículo en el build.
 
 ### Verificación hecha (preview, con 3 artículos de prueba ya retirados)
 Índice con destacado + rejilla + filtros · artículo con los 7 tipos de bloque ·

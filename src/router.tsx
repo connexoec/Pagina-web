@@ -45,8 +45,15 @@ function scrollToHash(hash: string, smooth: boolean, tries = 24) {
   if (tries > 0) requestAnimationFrame(() => scrollToHash(hash, smooth, tries - 1))
 }
 
-export function RouterProvider({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(() => window.location.pathname)
+export function RouterProvider({
+  children,
+  initialPath,
+}: {
+  children: ReactNode
+  /** Solo para el prerender del build, donde no hay `window`. */
+  initialPath?: string
+}) {
+  const [path, setPath] = useState(() => initialPath ?? window.location.pathname)
 
   // Botones atrás/adelante del navegador.
   useEffect(() => {

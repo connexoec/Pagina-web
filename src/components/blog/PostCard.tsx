@@ -92,7 +92,7 @@ export function PostCover({ post, className = '' }: { post: BlogPost; className?
       {post.cover ? (
         <img
           src={post.cover}
-          alt=""
+          alt={post.coverAlt ?? ''}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -112,9 +112,17 @@ export function PostCover({ post, className = '' }: { post: BlogPost; className?
 /** Etiqueta de categoría — mismo chip que la RED CONNEXO. */
 export function CategoryChip({ post }: { post: BlogPost }) {
   return (
-    <span className="rounded-full border border-connexo/30 bg-connexo/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-connexo">
-      {categoryName(post.category)}
-    </span>
+    <>
+      <span className="rounded-full border border-connexo/30 bg-connexo/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-connexo">
+        {categoryName(post.category)}
+      </span>
+      {/* Solo se ve en desarrollo: en producción no hay borradores. */}
+      {post.draft && (
+        <span className="rounded-full border border-dashed border-white/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/70">
+          Borrador
+        </span>
+      )}
+    </>
   )
 }
 

@@ -1,40 +1,26 @@
 import { useEffect } from 'react'
-
-interface PageMeta {
-  title: string
-  /** Si se omite, queda la descripción de `index.html`. */
-  description?: string
-  /** Páginas sin contenido real (blog vacío, artículo inexistente): fuera del índice. */
-  noindex?: boolean
-}
+import { headTags, type PageMeta } from '../config/seo'
 
 /**
- * Título, descripción y `robots` de una página de la SPA.
+ * Título y metadatos de la ruta actual.
  *
- * Hay un solo `index.html` para todas las rutas, así que lo que cambia por
- * página se escribe aquí y se DESHACE al salir: la descripción vuelve a la de la
- * portada y la etiqueta `noindex` se quita. El `<title>` no se restaura porque
- * el enrutador de `App.tsx` ya fija el de la ruta siguiente.
+ * Todo lo que se cambia lleva `data-seo`: se quita y se vuelve a escribir en
+ * cada ruta, así que no hay nada que "deshacer" al salir. Cada ruta llama a
+ * esto (la portada, /red y /trabaja desde `App.tsx`; el blog desde sus
+ * páginas). `null` = otra parte se encarga. Pasar un objeto estable.
  */
-export function usePageMeta({ title, description, noindex }: PageMeta) {
+export function usePageMeta(page: PageMeta | null) {
   useEffect(() => {
-    document.title = title
+    if (!page) return
+    document.title = page.title
+    document.head.querySelectorAll('[data-seo]').forEach((node) => node.remove())
 
-    const descTag = document.head.querySelector<HTMLMetaElement>('meta[name="description"]')
-    const prevDescription = descTag?.content
-    if (description && descTag) descTag.content = description
-
-    let robotsTag: HTMLMetaElement | null = null
-    if (noindex) {
-      robotsTag = document.createElement('meta')
-      robotsTag.name = 'robots'
-      robotsTag.content = 'noindex'
-      document.head.appendChild(robotsTag)
+    for (const { tag, attrs, text } of headTags(page)) {
+      const el = document.createElement(tag)
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value))
+      el.setAttribute('data-seo', '')
+      if (text) el.textContent = text
+      document.head.appendChild(el)
     }
-
-    return () => {
-      if (descTag && prevDescription !== undefined) descTag.content = prevDescription
-      robotsTag?.remove()
-    }
-  }, [title, description, noindex])
+  }, [page])
 }

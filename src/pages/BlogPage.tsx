@@ -3,10 +3,12 @@ import Navbar from '../components/Navbar'
 import PostCard from '../components/blog/PostCard'
 import { ArrowIcon, BookIcon } from '../components/icons'
 import { categories, posts, sortedPosts, type BlogCategoryId } from '../data/blog'
+import { blogMeta } from '../config/seo'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { Link } from '../router'
 
 const Footer = lazy(() => import('../components/Footer'))
+const META = blogMeta(posts)
 
 // ─────────────────────────────────────────────────────────────
 //  BLOG · página propia (/blog)
@@ -63,12 +65,7 @@ export default function BlogPage() {
 
   const isEmpty = posts.length === 0
 
-  usePageMeta({
-    title: 'Blog · Connexo',
-    description:
-      'Cómo funciona Connexo por dentro, qué le sirve a cada rubro y cómo sacarle el jugo a tu perfil digital NFC. Hecho en Ecuador.',
-    noindex: isEmpty,
-  })
+  usePageMeta(META)
 
   // Solo se ofrecen las categorías que tienen algo adentro.
   const activeCategories = useMemo(
