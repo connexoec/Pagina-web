@@ -1057,6 +1057,9 @@ del ULTRA. En los artículos no describir CONECTA como un plan aparte.
 2. **Mover** su objeto de `draftPosts()` a `published` en `data/blog-posts.ts` y
    ponerle la fecha real. **No cambiar el `slug` después.**
 3. `npm run build` → commit + push. El HTML, los metadatos y el sitemap salen solos.
+4. Cada artículo tiene su tarea en el CRM (área SEO → Tareas, «Blog · título»):
+   publicados en «Hecha», borradores en «En revisión». Al publicar uno, pasar la
+   suya a «Hecha».
 
 Campos: `title` (el artístico), `seoTitle` (la búsqueda primero, ≤ 60), `excerpt`
 (≈150, es la meta description), `category`, `body`; opcionales `ecosystem`,
