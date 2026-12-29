@@ -2,10 +2,10 @@
 
 > Documento vivo. Se actualiza al cerrar cada hito ("cero lag" confirmado).
 > No repetir errores ya resueltos aquí. Última actualización: **2026-12-29**
-> (**Blog publicado: 6 artículos en línea y 8 más en BORRADOR.** Además, el build
-> escribe un HTML por ruta (título, descripción, canónico, Open Graph, datos
-> estructurados; el blog con el texto) y genera el `sitemap.xml`. Publicados en
-> `src/data/blog-posts.ts`; borradores en `src/data/blog-drafts.ts`, que **solo se
+> (**Blog publicado: los 14 artículos en línea.** Además, el build escribe un HTML
+> por ruta (título, descripción, canónico, Open Graph, datos estructurados; el blog
+> con el texto) y genera el `sitemap.xml`. Publicados en `src/data/blog-posts.ts`;
+> `src/data/blog-drafts.ts` queda vacío para los próximos borradores, que **solo se
 > ven con `npm run dev`** hasta que el cliente los apruebe. Ver §17 y §18.)
 > Hito previo: **2026-12-15**
 > (**Área de BLOG creada (`/blog` y `/blog/<slug>`), todavía SIN artículos.**
@@ -1032,10 +1032,10 @@ máquina del cliente.
 ## 18. Blog — `/blog` y `/blog/<slug>` (2026-12-15)
 
 Pedido del cliente: un área de blog dentro del sitio. **Cada artículo se le
-muestra y se aprueba antes de publicarlo.** Hoy hay **6 publicados** (NFC, papel
-vs. digital, menú QR, barberías, inmobiliarias, link en bio) y **8 borradores**
-(veterinarias, consultorios, artistas, uniformes, tiendas, club de clientes,
-analíticas y el 10% de la Fundación Arupo).
+muestra y se aprueba antes de publicarlo.** Hoy hay **14 publicados** (NFC, papel
+vs. digital, menú QR, barberías, inmobiliarias, link en bio, veterinarias,
+consultorios, artistas, uniformes, tiendas, club de clientes, analíticas y el 10%
+de la Fundación Arupo) y **ningún borrador pendiente**.
 
 **CONECTA no es un plan con funciones propias** (dicho por el cliente,
 2026-12-29): es la manera de decir que alguien está en prueba gratuita del PRO o
