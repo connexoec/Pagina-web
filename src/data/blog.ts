@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
 //  BLOG  ·  datos de los artículos.
 //
-//  Para publicar un artículo: mover su objeto de `blog-drafts.ts` a `published`
-//  (abajo). Nada más: la página /blog, la ficha, los metadatos, su HTML estático
-//  y el sitemap salen solos en el build (§18 del CLAUDE.md).
+//  Para publicar un artículo: mover su objeto de `blog-drafts.ts` a
+//  `blog-posts.ts`. Nada más: la página /blog, la ficha, los metadatos, su HTML
+//  estático y el sitemap salen solos en el build (§18 del CLAUDE.md).
 //
 //  ⚠️ REGLAS DE CONTENIDO (SSOT, §0 del CLAUDE.md)
 //  - Solo se afirma lo que existe en el Manual de Capacitación de Connexo.
@@ -14,9 +14,10 @@
 //  - Nada de cifras de comisiones/sueldos del plan de vendedores (§14).
 //  - Los negocios de demostración (capturas de /perfiles) son ficticios: no se
 //    presentan como clientes. Un negocio real solo se nombra si dio permiso.
-//  - Cada artículo se aprueba con el cliente ANTES de entrar a `published`.
+//  - Cada artículo se aprueba con el cliente ANTES de entrar a `blog-posts.ts`.
 // ─────────────────────────────────────────────────────────────
 import { draftPosts } from './blog-drafts'
+import { published } from './blog-posts'
 
 /** Bloques de contenido. Texto plano + un par de marcas en línea (ver PostBody). */
 export type BlogBlock =
@@ -71,11 +72,6 @@ export interface BlogPost {
   draft?: boolean
   body: BlogBlock[]
 }
-
-// ─────────────────────────────────────────────────────────────
-//  ARTÍCULOS PUBLICADOS  ·  vacío hasta que el cliente apruebe los primeros.
-// ─────────────────────────────────────────────────────────────
-const published: BlogPost[] = []
 
 /** Lo que muestra el blog. En desarrollo suma los borradores, marcados. */
 export const posts: BlogPost[] = [
