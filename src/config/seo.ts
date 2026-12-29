@@ -172,8 +172,6 @@ export function blogMeta(posts: BlogPost[]): PageMeta {
       'Guías sobre tarjetas NFC, perfiles digitales, menús con QR, reservas y cobros para negocios de Ecuador. Sin humo y sin relleno.',
     // Un índice sin artículos no se indexa.
     noindex: posts.length === 0,
-    image: '/og/blog.jpg',
-    imageAlt: 'Connexo: conecta, comparte, crece',
     jsonLd: [
       {
         '@context': 'https://schema.org',

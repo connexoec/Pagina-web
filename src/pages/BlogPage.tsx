@@ -17,16 +17,11 @@ const META = blogMeta(posts)
 //  `noindex`: Google no debe indexar una página sin contenido.
 // ─────────────────────────────────────────────────────────────
 
-/** Textura de la portada: rejilla de nodos + halo naranja. Barata y estática. */
-function HeaderBackdrop() {
-  return (
-    <>
-      <div className="pointer-events-none absolute inset-0 bg-grid-nodes [background-size:28px_28px] opacity-[0.12]" />
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-connexo/10 blur-[130px]" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
-    </>
-  )
-}
+/** El degradado naranja de la marca. Los modos de alto contraste lo quitan solos
+ *  (`background-image: none`), y el texto queda sobre negro. */
+const BRAND_GRADIENT =
+  'radial-gradient(ellipse 45% 95% at 50% 90%, rgba(232,118,46,0.75), transparent 70%), ' +
+  'linear-gradient(90deg, #ff6600, #972700)'
 
 function EmptyState() {
   return (
@@ -83,43 +78,34 @@ export default function BlogPage() {
       <Navbar />
 
       <main>
-        {/* Banner de marca. `pt-16` = alto de la barra: el logo naranja no puede
-            quedar encima del naranja. En pantallas angostas se recortan solo los
-            lados; el lema, que va al centro, se ve entero. */}
+        {/* Encabezado. `pt-16` = alto de la barra, que se queda en negro: el logo
+            naranja no puede quedar encima del naranja. */}
         <div className="bg-black pt-16">
-          <img
-            src="/blog/banner.webp"
-            alt="Connexo: conecta, comparte, crece"
-            width={1920}
-            height={600}
-            fetchPriority="high"
-            className="block aspect-[8/5] max-h-[600px] w-full object-cover sm:aspect-[12/5] lg:aspect-[16/5]"
-          />
-        </div>
+          <section
+            className="relative py-10 sm:py-14"
+            style={{ backgroundImage: BRAND_GRADIENT }}
+          >
+            <div className="section-pad">
+              <Link
+                href="/"
+                className="mb-8 inline-flex items-center gap-2 text-xs font-semibold text-white hover:underline"
+              >
+                <ArrowIcon className="h-3.5 w-3.5 rotate-180" />
+                Volver a Connexo
+              </Link>
 
-        {/* Encabezado de la página */}
-        <section className="relative overflow-hidden border-b border-white/[0.06] bg-abyss-900 py-10 sm:py-14">
-          <HeaderBackdrop />
-          <div className="section-pad relative">
-            <Link
-              href="/"
-              className="mb-8 inline-flex items-center gap-2 text-xs text-white/40 transition-colors hover:text-connexo"
-            >
-              <ArrowIcon className="h-3.5 w-3.5 rotate-180" />
-              Volver a Connexo
-            </Link>
-
-            <div className="mx-auto max-w-3xl text-center">
-              <h1 className="font-heading text-4xl leading-[1.05] text-white sm:text-5xl lg:text-6xl">
-                BLOG CONNEXO
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-base text-white/60 sm:text-lg">
-                Cómo funciona Connexo por dentro, qué le sirve a cada rubro y cómo
-                sacarle el jugo a tu perfil. Sin humo y sin relleno.
-              </p>
+              <div className="mx-auto max-w-3xl text-center">
+                <h1 className="font-heading text-4xl leading-[1.05] text-white sm:text-5xl lg:text-6xl">
+                  BLOG CONNEXO
+                </h1>
+                <p className="mx-auto mt-6 max-w-2xl text-base font-medium text-white sm:text-lg">
+                  Cómo funciona Connexo por dentro, qué le sirve a cada rubro y cómo
+                  sacarle el jugo a tu perfil. Sin humo y sin relleno.
+                </p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         {/* Artículos */}
         <section className="relative bg-abyss-950 py-14 sm:py-20">

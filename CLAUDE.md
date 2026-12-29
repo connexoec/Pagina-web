@@ -1059,11 +1059,9 @@ Campos: `title` (el artístico), `seoTitle` (la búsqueda primero, ≤ 60), `exc
 Valen `**negrita**` y `[texto](/ruta)` o `[texto](https://…)`. Un enlace a un
 artículo sin publicar se muestra como texto.
 
-**Banner de `/blog`** (arte del cliente, "Conecta. Comparte. Crece."):
-`public/blog/banner.webp` (1920×600) y `public/og/blog.jpg` (recorte para
-compartir). Va debajo de la barra (`pt-16`): el logo naranja no puede quedar
-sobre naranja. En angosto se recortan los lados (`aspect-[8/5]`), así que lo que
-se cambie debe dejar el texto en el tercio central.
+**Encabezado de `/blog`**: solo el bloque del título lleva el degradado naranja
+(`#ff6600` → `#972700`, brillo al centro), debajo de una barra en negro. Se probó
+una imagen de banner con el lema y **al cliente no le gustó**: no reponerla.
 
 Portadas: SVG propios, sin texto, negro + `#ff6600`, con lo importante al centro
 (las tarjetas recortan los bordes). El PNG se saca del SVG con Edge sin interfaz
