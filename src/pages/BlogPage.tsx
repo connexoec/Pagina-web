@@ -83,8 +83,22 @@ export default function BlogPage() {
       <Navbar />
 
       <main>
-        {/* Portada de la página */}
-        <section className="relative overflow-hidden border-b border-white/[0.06] bg-abyss-900 pt-28 pb-14 sm:pt-36 sm:pb-16">
+        {/* Banner de marca. `pt-16` = alto de la barra: el logo naranja no puede
+            quedar encima del naranja. En pantallas angostas se recortan solo los
+            lados; el lema, que va al centro, se ve entero. */}
+        <div className="bg-black pt-16">
+          <img
+            src="/blog/banner.webp"
+            alt="Connexo: conecta, comparte, crece"
+            width={1920}
+            height={600}
+            fetchPriority="high"
+            className="block aspect-[8/5] max-h-[600px] w-full object-cover sm:aspect-[12/5] lg:aspect-[16/5]"
+          />
+        </div>
+
+        {/* Encabezado de la página */}
+        <section className="relative overflow-hidden border-b border-white/[0.06] bg-abyss-900 py-10 sm:py-14">
           <HeaderBackdrop />
           <div className="section-pad relative">
             <Link
